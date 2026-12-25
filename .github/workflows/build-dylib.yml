@@ -1,4 +1,4 @@
-name: Build iOS Dylib
+name: Build Vin Cute iOS Dylib
 
 on:
   push:
@@ -12,7 +12,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build petitvip.dylib (arm64 iOS)
+      - name: Build vincute.dylib (arm64 iOS)
         run: |
           mkdir -p build
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
@@ -21,18 +21,22 @@ jobs:
             -miphoneos-version-min=14.0 \
             -dynamiclib \
             -std=c++17 \
+            -O2 \
+            -Wall -Wextra -Wno-unused-parameter \
             -fobjc-arc \
             -framework Foundation \
             -framework UIKit \
             -framework CoreGraphics \
-            -install_name @executable_path/Frameworks/petitvip.dylib \
-            src/Main.mm src/Menu.mm src/ESPView.mm \
-            -o build/petitvip.dylib
-          ldid -S build/petitvip.dylib || codesign -s - build/petitvip.dylib || true
-          ls -lh build/petitvip.dylib
+            -framework QuartzCore \
+            -install_name @executable_path/Frameworks/vincute.dylib \
+            src/Main.mm src/Menu.mm src/ESPView.mm src/GameAPI.mm \
+            -o build/vincute.dylib
+          ldid -S build/vincute.dylib 2>/dev/null || codesign -s - build/vincute.dylib || true
+          ls -lh build/vincute.dylib
+          file build/vincute.dylib
 
-      - name: Upload petitvip.dylib artifact
+      - name: Upload vincute.dylib artifact
         uses: actions/upload-artifact@v4
         with:
-          name: petitvip-dylib
-          path: build/petitvip.dylib
+          name: vincute-dylib
+          path: build/vincute.dylib
