@@ -1,0 +1,38 @@
+name: Build iOS Dylib
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build petitvip.dylib (arm64 iOS)
+        run: |
+          mkdir -p build
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang++ -arch arm64 \
+            -isysroot "$SDK_PATH" \
+            -miphoneos-version-min=14.0 \
+            -dynamiclib \
+            -std=c++17 \
+            -fobjc-arc \
+            -framework Foundation \
+            -framework UIKit \
+            -framework CoreGraphics \
+            -install_name @executable_path/Frameworks/petitvip.dylib \
+            src/Main.mm src/Menu.mm src/ESPView.mm \
+            -o build/petitvip.dylib
+          ldid -S build/petitvip.dylib || codesign -s - build/petitvip.dylib || true
+          ls -lh build/petitvip.dylib
+
+      - name: Upload petitvip.dylib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: petitvip-dylib
+          path: build/petitvip.dylib
